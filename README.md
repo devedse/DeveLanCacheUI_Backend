@@ -162,6 +162,7 @@ This should now all works quite neatly, if it doesn't, let me know in a github i
 | LANG | Set this to your language | ?? |
 | Feature_DirectSteamIntegration | When false, the backend will download a .CSV file with all depot => steam game mappings (from: https://github.com/devedse/DeveLanCacheUI_SteamDepotFinder_Runner/releases). When true, the tool wil generate this itself / keep it up to date. I would suggest turning this on. | false (for now) |
 | Feature_SkipLinesBasedOnBytesRead | When false, it will re-read through the whole file on startup. When true, it tries to be smart and start reading from where it last left off. I would suggest turning this on. | false (for now) |
+| Feature_UseForwardedForAsClientIp | When true, the X-Forwarded-For header is used as the client IP instead of the direct remote address. Useful when LanCache sits behind a reverse proxy. The first IP in the header is used. Falls back to RemoteAddress if the header is absent or `-`. | false |
 | ExcludedClientIps | A comma separated list of IP addresses to exclude in the downloads pages | |
 
 **Volume Mounts Backend**

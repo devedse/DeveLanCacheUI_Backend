@@ -6,6 +6,7 @@
         public required string LanCacheLogsDirectory { get; set; }
         public required bool Feature_DirectSteamIntegration { get; set; }
         public required bool Feature_SkipLinesBasedOnBytesRead { get; set; }
+        public bool Feature_UseForwardedForAsClientIp { get; set; }
         // List of client IPs to exclude from statistics
         public string ExcludedClientIps { get; set; }
 
