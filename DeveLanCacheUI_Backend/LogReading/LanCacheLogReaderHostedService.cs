@@ -132,7 +132,13 @@ namespace DeveLanCacheUI_Backend.LogReading
                                     _steamManifestService.TryToDownloadManifest(ttt);
                                 }
 
-                                var cacheKey = $"{lanCacheLogLine.CacheIdentifier}_||_{lanCacheLogLine.DownloadIdentifier}_||_{lanCacheLogLine.RemoteAddress}";
+                                var clientIp = _deveLanCacheConfiguration.Feature_UseForwardedForAsClientIp
+                                    && !string.IsNullOrEmpty(lanCacheLogLine.ForwardedFor)
+                                    && lanCacheLogLine.ForwardedFor != "-"
+                                    ? lanCacheLogLine.ForwardedFor.Split(',')[0].Trim()
+                                    : lanCacheLogLine.RemoteAddress;
+
+                                var cacheKey = $"{lanCacheLogLine.CacheIdentifier}_||_{lanCacheLogLine.DownloadIdentifier}_||_{clientIp}";
                                 steamAppDownloadEventsCache.TryGetValue(cacheKey, out var cachedEvent);
 
                                 if (cachedEvent == null)
@@ -141,7 +147,7 @@ namespace DeveLanCacheUI_Backend.LogReading
                                        .FirstOrDefaultAsync(t =>
                                            t.CacheIdentifier == lanCacheLogLine.CacheIdentifier &&
                                            t.DownloadIdentifierString == lanCacheLogLine.DownloadIdentifier &&
-                                           t.ClientIp == lanCacheLogLine.RemoteAddress &&
+                                           t.ClientIp == clientIp &&
                                            t.LastUpdatedAt > lanCacheLogLine.DateTime.AddMinutes(-5)
                                            );
                                     if (cachedEvent != null)
@@ -162,7 +168,7 @@ namespace DeveLanCacheUI_Backend.LogReading
                                         DownloadIdentifier = downloadIdentifierInt,
                                         CreatedAt = lanCacheLogLine.DateTime,
                                         LastUpdatedAt = lanCacheLogLine.DateTime,
-                                        ClientIp = lanCacheLogLine.RemoteAddress
+                                        ClientIp = clientIp
                                     };
                                     steamAppDownloadEventsCache[cacheKey] = cachedEvent;
                                     await dbContext.DownloadEvents.AddAsync(cachedEvent);
